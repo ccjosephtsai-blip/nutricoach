@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>飲食顧問 · NutriCoach</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F4EF;
+    --card: #FFFFFF;
+    --text: #1A1A1A;
+    --muted: #888;
+    --accent: #2D6A4F;
+    --accent-light: #E8F5EE;
+    --accent2: #F4845F;
+    --border: #E8E4DE;
+    --chip-bg: #F0EDE8;
+    --radius: 16px;
+    --shadow: 0 2px 20px rgba(0,0,0,0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--accent);
+    padding: 48px 24px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    top: -60px; right: -40px;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+    bottom: -30px; left: 20px;
+  }
+  .header-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* MAIN */
+  .main { padding: 24px 16px 100px; max-width: 480px; margin: 0 auto; }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* FORM FIELDS */
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* CHIPS */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 8px 14px;
+    border-radius: 100px;
+    background: var(--chip-bg);
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    border: 1.5px solid transparent;
+  }
+  .chip.on {
+    background: var(--accent-light);
+    color: var(--accent);
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* CTA BUTTON */
+  .cta-wrap { position: fixed; bottom: 0; left: 0; right: 0; padding: 16px; background: linear-gradient(to top, var(--bg) 70%, transparent); z-index: 100; }
+  .cta {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(45,106,79,0.35);
+  }
+  .cta:active { transform: scale(0.98); }
+  .cta:disabled { opacity: 0.5; }
+
+  /* RESULT */
+  .result-wrap { display: none; }
+  .result-wrap.show { display: block; }
+
+  .metrics-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+  .metric-card {
+    background: var(--accent-light);
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .metric-val { font-size: 20px; font-weight: 700; color: var(--accent); }
+  .metric-lbl { font-size: 10px; color: var(--accent); opacity: 0.7; margin-top: 2px; }
+
+  .result-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .result-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .result-body {
+    font-size: 14px;
+    line-height: 1.85;
+    color: #333;
+    white-space: pre-wrap;
+  }
+  .loading-dots {
+    display: flex; gap: 6px; align-items: center; padding: 12px 0;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%,60%,100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-8px); opacity: 1; }
+  }
+
+  /* RESET BTN */
+  .reset-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  /* SHARE / PHOTO */
+  .meal-section { margin-top: 12px; }
+  .meal-input-wrap {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .meal-input-wrap:hover { border-color: var(--accent); }
+  .meal-icon { font-size: 28px; margin-bottom: 6px; }
+  .meal-hint { font-size: 13px; color: var(--muted); }
+  #meal-file { display: none; }
+  .meal-preview { width: 100%; border-radius: 10px; margin-top: 10px; display: none; }
+
+  /* FOOTER */
+  .footer { text-align: center; font-size: 11px; color: var(--muted); padding: 12px; margin-top: 8px; }
+
+  /* FADE IN */
+  .fade-in { animation: fadeIn 0.4s ease forwards; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">AI 飲食顧問</div>
+  <h1>NutriCoach</h1>
+  <p>輸入你的資料，獲得個人化飲食計畫</p>
+</div>
+
+<div class="main" id="form-section">
+
+  <!-- 基本資料 -->
+  <div class="card">
+    <div class="card-title">基本資料</div>
+    <div class="grid2">
+      <div class="field">
+        <label>性別</label>
+        <select id="gender">
+          <option value="女性">女性</option>
+          <option value="男性">男性</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>年齡</label>
+        <input type="number" id="age" value="28" min="10" max="99" inputmode="numeric">
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>身高 (cm)</label>
+        <input type="number" id="height" value="165" min="100" max="220" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label>體重 (kg)</label>
+        <input type="number" id="weight" value="60" min="30" max="200" inputmode="numeric">
+      </div>
+    </div>
+  </div>
+
+  <!-- 活動程度 -->
+  <div class="card">
+    <div class="card-title">活動程度</div>
+    <div class="field">
+      <select id="activity">
+        <option value="久坐（辦公室／少運動）">🪑 久坐（辦公室／少運動）</option>
+        <option value="輕度活動（每週 1–2 次）">🚶 輕度活動（每週 1–2 次）</option>
+        <option value="中度活動（每週 3–4 次）" selected>🏃 中度活動（每週 3–4 次）</option>
+        <option value="高度活動（每天運動）">💪 高度活動（每天運動）</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- 目標 -->
+  <div class="card">
+    <div class="card-title">健康目標</div>
+    <div class="chips" id="goals">
+      <span class="chip on" data-v="減重">減重</span>
+      <span class="chip" data-v="增肌">增肌</span>
+      <span class="chip" data-v="維持體重">維持體重</span>
+      <span class="chip" data-v="降低體脂">降低體脂</span>
+      <span class="chip" data-v="改善代謝">改善代謝</span>
+      <span class="chip" data-v="控制血糖">控制血糖</span>
+    </div>
+  </div>
+
+  <!-- 飲食偏好 -->
+  <div class="card">
+    <div class="card-title">飲食偏好／限制</div>
+    <div class="chips" id="diet">
+      <span class="chip on" data-v="無特殊限制">無特殊限制</span>
+      <span class="chip" data-v="素食">素食</span>
+      <span class="chip" data-v="純素">純素</span>
+      <span class="chip" data-v="無麩質">無麩質</span>
+      <span class="chip" data-v="低碳水">低碳水</span>
+      <span class="chip" data-v="低脂">低脂</span>
+      <span class="chip" data-v="高蛋白">高蛋白</span>
+    </div>
+  </div>
+
+  <!-- 拍餐功能 -->
+  <div class="card meal-section" id="meal-section" style="display:none;">
+    <div class="card-title">今日餐點分析（選填）</div>
+    <div class="meal-input-wrap" onclick="document.getElementById('meal-file').click()">
+      <div class="meal-icon">📸</div>
+      <div class="meal-hint">點擊上傳餐點照片</div>
+    </div>
+    <input type="file" id="meal-file" accept="image/*" capture="environment">
+    <img id="meal-preview" class="meal-preview">
+  </div>
+
+  <!-- 結果區 -->
+  <div class="result-wrap" id="result-wrap">
+    <div class="metrics-row" id="metrics-row"></div>
+    <div class="result-card fade-in">
+      <div class="result-title">你的飲食建議</div>
+      <div id="loading-dots" class="loading-dots">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <span style="font-size:13px;color:var(--muted);margin-left:6px;">分析中…</span>
+      </div>
+      <div class="result-body" id="result-body"></div>
+    </div>
+    <button class="reset-btn" onclick="reset()">← 重新填寫</button>
+  </div>
+
+  <div class="footer">NutriCoach · 由 AI 提供建議，僅供參考</div>
+</div>
+
+<!-- CTA -->
+<div class="cta-wrap" id="cta-wrap">
+  <button class="cta" id="cta-btn" onclick="generate()">取得我的飲食計畫 →</button>
+</div>
+
+<script>
+// Chips toggle
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', () => c.classList.toggle('on'));
+});
+
+// Meal photo preview
+document.getElementById('meal-file').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('meal-preview');
+    img.src = e.target.result;
+    img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+});
+
+function sel(id) {
+  return [...document.querySelectorAll('#' + id + ' .chip.on')].map(c => c.dataset.v);
+}
+
+function calcBMR(g, a, h, w) {
+  return g === '男性' ? 10*w + 6.25*h - 5*a + 5 : 10*w + 6.25*h - 5*a - 161;
+}
+const actMap = {
+  '久坐（辦公室／少運動）': 1.2,
+  '輕度活動（每週 1–2 次）': 1.375,
+  '中度活動（每週 3–4 次）': 1.55,
+  '高度活動（每天運動）': 1.725
+};
+
+async function generate() {
+  const gender = document.getElementById('gender').value;
+  const age = parseInt(document.getElementById('age').value) || 28;
+  const height = parseInt(document.getElementById('height').value) || 165;
+  const weight = parseInt(document.getElementById('weight').value) || 60;
+  const activity = document.getElementById('activity').value;
+  const goals = sel('goals').join('、') || '無特別目標';
+  const diet = sel('diet').join('、') || '無特殊限制';
+
+  const bmr = Math.round(calcBMR(gender, age, height, weight));
+  const tdee = Math.round(bmr * (actMap[activity] || 1.55));
+  const bmi = (weight / ((height / 100) ** 2)).toFixed(1);
+
+  // Show metrics
+  document.getElementById('metrics-row').innerHTML = `
+    <div class="metric-card"><div class="metric-val">${bmi}</div><div class="metric-lbl">BMI</div></div>
+    <div class="metric-card"><div class="metric-val">${bmr}</div><div class="metric-lbl">基礎代謝</div></div>
+    <div class="metric-card"><div class="metric-val">${tdee}</div><div class="metric-lbl">每日消耗</div></div>
+  `;
+
+  document.getElementById('result-wrap').classList.add('show');
+  document.getElementById('cta-wrap').style.display = 'none';
+  document.getElementById('result-body').textContent = '';
+  document.getElementById('loading-dots').style.display = 'flex';
+
+  // Scroll to result
+  setTimeout(() => {
+    document.getElementById('result-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+
+  const prompt = `你是一位專業的飲食控制顧問。請根據以下資料提供具體、實用的飲食建議（使用繁體中文）：
+
+性別：${gender}，年齡：${age}歲，身高：${height}cm，體重：${weight}kg
+BMI：${bmi}，基礎代謝率：${bmr} kcal，每日熱量消耗(TDEE)：${tdee} kcal
+活動程度：${activity}
+健康目標：${goals}
+飲食偏好/限制：${diet}
+
+請提供以下內容（格式清楚、適合手機閱讀，用 emoji 分段）：
+1. 每日建議熱量攝取
+2. 三大營養素分配（蛋白質、碳水、脂肪克數）
+3. 具體早午晚餐建議（各2個選項）
+4. 3個重要飲食注意事項
+
+請直接給出建議，不要有任何前言。`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1200,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    document.getElementById('loading-dots').style.display = 'none';
+    const text = data.content?.map(b => b.text || '').join('') || '無法取得建議，請稍後再試。';
+    document.getElementById('result-body').textContent = text;
+  } catch (e) {
+    document.getElementById('loading-dots').style.display = 'none';
+    document.getElementById('result-body').textContent = '發生錯誤，請稍後再試。';
+  }
+}
+
+function reset() {
+  document.getElementById('result-wrap').classList.remove('show');
+  document.getElementById('cta-wrap').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
